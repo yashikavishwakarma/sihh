@@ -63,7 +63,6 @@ export default function SignupPage() {
             </div>
             </div>
           </div>
-        </div>
 
         <Card>
           <CardHeader>
@@ -210,7 +209,7 @@ export default function SignupPage() {
             </div>
           </CardContent>
         </Card>
-      </div>
+        </div>
     </div>
   );
 }

@@ -55,7 +55,6 @@ export default function LoginPage() {
             </div>
             </div>
           </div>
-        </div>
 
         <Card>
           <CardHeader>
@@ -155,7 +154,7 @@ export default function LoginPage() {
             </div>
           </CardContent>
         </Card>
-      </div>
+        </div>
     </div>
   );
 }
