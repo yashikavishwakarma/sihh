@@ -387,7 +387,7 @@ export default function FieldMapPage() {
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-primary rounded-full"></div>
-                      <span className="text-xs">स्वस्थ | Healthy (>80%)</span>
+                      <span className="text-xs">स्वस्थ | Healthy ({'>'}80%)</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-accent rounded-full"></div>
@@ -395,7 +395,7 @@ export default function FieldMapPage() {
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-destructive rounded-full"></div>
-                      <span className="text-xs">गंभीर | Severe (<40%)</span>
+                      <span className="text-xs">गंभीर | Severe ({'<'}40%)</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-4 h-1 bg-primary/30 border border-primary"></div>
