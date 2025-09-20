@@ -48,8 +48,8 @@ export default function LoginPage() {
             <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
               <Leaf className="text-primary-foreground" size={24} />
             </div>
-            <div>
-              <h1 className="text-2xl font-bold">AgriSmart</h1>
+                <h1 className="text-2xl font-bold">KrishiRakshak</h1>
+                <p className="text-sm text-muted-foreground">कृषि सुरक्षा</p>
               <p className="text-sm text-muted-foreground">Precision Agriculture</p>
             </div>
           </div>
@@ -59,7 +59,7 @@ export default function LoginPage() {
           <CardHeader>
             <CardTitle className="text-center text-2xl">Welcome Back</CardTitle>
             <p className="text-center text-muted-foreground">
-              Sign in to your AgriSmart account
+              अपने KrishiRakshak खाते में साइन इन करें | Sign in to your KrishiRakshak account
             </p>
           </CardHeader>
           <CardContent>
@@ -69,7 +69,7 @@ export default function LoginPage() {
                 <Input
                   id="username"
                   type="text"
-                  placeholder="Enter your username"
+                  placeholder="अपना उपयोगकर्ता नाम दर्ज करें | Enter your username"
                   {...register("username")}
                   data-testid="input-username"
                 />
@@ -86,7 +86,7 @@ export default function LoginPage() {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
+                    placeholder="अपना पासवर्ड दर्ज करें | Enter your password"
                     {...register("password")}
                     data-testid="input-password"
                   />
@@ -114,7 +114,7 @@ export default function LoginPage() {
                 disabled={isLoginPending}
                 data-testid="button-login"
               >
-                {isLoginPending ? "Signing in..." : "Sign In"}
+                {isLoginPending ? "साइन इन हो रहा है..." : "साइन इन करें | Sign In"}
               </Button>
             </form>
 

@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from "recharts";
 
 import { 
   Heart, 
@@ -49,6 +51,32 @@ export default function PlantHealthPage() {
   const [selectedField, setSelectedField] = useState<string>("");
   const [timeRange, setTimeRange] = useState<string>("7d");
   const [severityFilter, setSeverityFilter] = useState<string>("all");
+
+  // Mock chart data for plant health trends
+  const healthTrendData = [
+    { date: '2024-01-01', health: 85, infection: 15 },
+    { date: '2024-01-02', health: 87, infection: 13 },
+    { date: '2024-01-03', health: 82, infection: 18 },
+    { date: '2024-01-04', health: 89, infection: 11 },
+    { date: '2024-01-05', health: 91, infection: 9 },
+    { date: '2024-01-06', health: 88, infection: 12 },
+    { date: '2024-01-07', health: 94, infection: 6 },
+  ];
+
+  const infectionTypeData = [
+    { name: 'Aphid', value: 35, color: '#ef4444' },
+    { name: 'Fungal', value: 25, color: '#f59e0b' },
+    { name: 'Bacterial', value: 20, color: '#eab308' },
+    { name: 'Viral', value: 15, color: '#22c55e' },
+    { name: 'Other', value: 5, color: '#6b7280' },
+  ];
+
+  const fieldHealthData = [
+    { field: 'North Field A', health: 94, infection: 6 },
+    { field: 'South Field B', health: 87, infection: 13 },
+    { field: 'East Field C', health: 91, infection: 9 },
+    { field: 'West Field D', health: 82, infection: 18 },
+  ];
 
   const { data: healthRecords, isLoading } = useQuery({
     queryKey: ['/api/health-records'],
@@ -161,7 +189,7 @@ export default function PlantHealthPage() {
         <div>
           <h1 className="text-2xl font-bold">Plant Health Monitoring</h1>
           <p className="text-muted-foreground">
-            Real-time plant health analysis powered by AI detection algorithms
+            AI पहचान एल्गोरिदम द्वारा संचालित वास्तविक समय पौधे स्वास्थ्य विश्लेषण | Real-time plant health analysis powered by AI detection algorithms
           </p>
         </div>
         
@@ -398,40 +426,40 @@ export default function PlantHealthPage() {
         </TabsContent>
 
         <TabsContent value="infections" className="space-y-4">
-          <h3 className="text-lg font-semibold">Infection Type Analysis</h3>
+          <h3 className="text-lg font-semibold">संक्रमण प्रकार विश्लेषण | Infection Type Analysis</h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Infection Distribution</CardTitle>
+                <CardTitle>संक्रमण वितरण | Infection Distribution</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {Object.entries(infectionTypes).map(([type, count]) => (
-                    <div key={type} className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-sm font-medium capitalize">{type}</span>
-                        <span className="text-sm text-muted-foreground">{count} cases</span>
-                      </div>
-                      <Progress 
-                        value={(count / Math.max(...Object.values(infectionTypes))) * 100} 
-                        className="h-2"
-                      />
-                    </div>
-                  ))}
-                  
-                  {Object.keys(infectionTypes).length === 0 && (
-                    <p className="text-sm text-muted-foreground text-center py-8">
-                      No infection data available for the selected period.
-                    </p>
-                  )}
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={infectionTypeData}
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="value"
+                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                      >
+                        {infectionTypeData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <ChartTooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
                 </div>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle>Risk Level Distribution</CardTitle>
+                <CardTitle>जोखिम स्तर वितरण | Risk Level Distribution</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -439,7 +467,7 @@ export default function PlantHealthPage() {
                     <div className="flex justify-between">
                       <span className="text-sm font-medium flex items-center">
                         <div className="w-3 h-3 bg-destructive rounded-full mr-2"></div>
-                        High Risk
+                        उच्च जोखिम | High Risk
                       </span>
                       <span className="text-sm text-muted-foreground">{stats.highRisk}</span>
                     </div>
@@ -450,7 +478,7 @@ export default function PlantHealthPage() {
                     <div className="flex justify-between">
                       <span className="text-sm font-medium flex items-center">
                         <div className="w-3 h-3 bg-accent rounded-full mr-2"></div>
-                        Medium Risk
+                        मध्यम जोखिम | Medium Risk
                       </span>
                       <span className="text-sm text-muted-foreground">{stats.mediumRisk}</span>
                     </div>
@@ -461,7 +489,7 @@ export default function PlantHealthPage() {
                     <div className="flex justify-between">
                       <span className="text-sm font-medium flex items-center">
                         <div className="w-3 h-3 bg-primary rounded-full mr-2"></div>
-                        Low Risk
+                        कम जोखिम | Low Risk
                       </span>
                       <span className="text-sm text-muted-foreground">{stats.lowRisk}</span>
                     </div>
@@ -474,44 +502,91 @@ export default function PlantHealthPage() {
         </TabsContent>
 
         <TabsContent value="trends">
-          <Card>
-            <CardHeader>
-              <CardTitle>Health Trends Analysis</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <TrendingUp className="text-primary" size={24} />
-                  </div>
-                  <h4 className="font-medium mb-2">Overall Health Trend</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Plant health has improved by 12% over the selected period
-                  </p>
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>स्वास्थ्य रुझान विश्लेषण | Health Trends Analysis</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-80">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={healthTrendData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis />
+                      <ChartTooltip />
+                      <Line 
+                        type="monotone" 
+                        dataKey="health" 
+                        stroke="#22c55e" 
+                        strokeWidth={2}
+                        name="Health Score"
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="infection" 
+                        stroke="#ef4444" 
+                        strokeWidth={2}
+                        name="Infection Rate"
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
                 </div>
-                
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <Thermometer className="text-accent" size={24} />
-                  </div>
-                  <h4 className="font-medium mb-2">Environmental Impact</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Weather conditions have been favorable for plant growth
-                  </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>फील्ड तुलना | Field Comparison</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={fieldHealthData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="field" />
+                      <YAxis />
+                      <ChartTooltip />
+                      <Bar dataKey="health" fill="#22c55e" name="Health Score" />
+                      <Bar dataKey="infection" fill="#ef4444" name="Infection Rate" />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
-                
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <Droplets className="text-secondary" size={24} />
-                  </div>
-                  <h4 className="font-medium mb-2">Treatment Effectiveness</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Applied treatments show 89% success rate in affected areas
-                  </p>
+              </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <TrendingUp className="text-primary" size={24} />
                 </div>
+                <h4 className="font-medium mb-2">समग्र स्वास्थ्य रुझान | Overall Health Trend</h4>
+                <p className="text-sm text-muted-foreground">
+                  चयनित अवधि में पौधे का स्वास्थ्य 12% सुधरा है | Plant health has improved by 12% over the selected period
+                </p>
               </div>
-            </CardContent>
-          </Card>
+              
+              <div className="text-center">
+                <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Thermometer className="text-accent" size={24} />
+                </div>
+                <h4 className="font-medium mb-2">पर्यावरणीय प्रभाव | Environmental Impact</h4>
+                <p className="text-sm text-muted-foreground">
+                  मौसम की स्थिति पौधों की वृद्धि के लिए अनुकूल रही है | Weather conditions have been favorable for plant growth
+                </p>
+              </div>
+              
+              <div className="text-center">
+                <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Droplets className="text-secondary" size={24} />
+                </div>
+                <h4 className="font-medium mb-2">उपचार प्रभावशीलता | Treatment Effectiveness</h4>
+                <p className="text-sm text-muted-foreground">
+                  प्रभावित क्षेत्रों में लागू उपचार 89% सफलता दर दिखाते हैं | Applied treatments show 89% success rate in affected areas
+                </p>
+              </div>
+            </div>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

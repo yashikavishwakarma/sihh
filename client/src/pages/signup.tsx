@@ -56,8 +56,8 @@ export default function SignupPage() {
             <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
               <Leaf className="text-primary-foreground" size={24} />
             </div>
-            <div>
-              <h1 className="text-2xl font-bold">AgriSmart</h1>
+                <h1 className="text-2xl font-bold">KrishiRakshak</h1>
+                <p className="text-sm text-muted-foreground">कृषि सुरक्षा</p>
               <p className="text-sm text-muted-foreground">Precision Agriculture</p>
             </div>
           </div>
@@ -67,7 +67,7 @@ export default function SignupPage() {
           <CardHeader>
             <CardTitle className="text-center text-2xl">Create Account</CardTitle>
             <p className="text-center text-muted-foreground">
-              Join AgriSmart and start farming smart
+              KrishiRakshak में शामिल हों और स्मार्ट खेती शुरू करें | Join KrishiRakshak and start farming smart
             </p>
           </CardHeader>
           <CardContent>
@@ -77,7 +77,7 @@ export default function SignupPage() {
                 <Input
                   id="fullName"
                   type="text"
-                  placeholder="Enter your full name"
+                  placeholder="अपना पूरा नाम दर्ज करें | Enter your full name"
                   {...register("fullName")}
                   data-testid="input-fullname"
                 />
@@ -93,7 +93,7 @@ export default function SignupPage() {
                 <Input
                   id="username"
                   type="text"
-                  placeholder="Choose a username"
+                  placeholder="उपयोगकर्ता नाम चुनें | Choose a username"
                   {...register("username")}
                   data-testid="input-username"
                 />
@@ -109,7 +109,7 @@ export default function SignupPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="Enter your email"
+                  placeholder="अपना ईमेल दर्ज करें | Enter your email"
                   {...register("email")}
                   data-testid="input-email"
                 />
@@ -126,7 +126,7 @@ export default function SignupPage() {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Create a password"
+                    placeholder="पासवर्ड बनाएं | Create a password"
                     {...register("password")}
                     data-testid="input-password"
                   />
@@ -154,7 +154,7 @@ export default function SignupPage() {
                   <Input
                     id="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm your password"
+                    placeholder="अपना पासवर्ड पुष्टि करें | Confirm your password"
                     {...register("confirmPassword")}
                     data-testid="input-confirm-password"
                   />
@@ -182,7 +182,7 @@ export default function SignupPage() {
                 disabled={isSignupPending}
                 data-testid="button-signup"
               >
-                {isSignupPending ? "Creating Account..." : "Create Account"}
+                {isSignupPending ? "खाता बनाया जा रहा है..." : "खाता बनाएं | Create Account"}
               </Button>
             </form>
 

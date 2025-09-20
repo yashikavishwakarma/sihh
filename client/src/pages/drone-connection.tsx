@@ -133,13 +133,14 @@ export default function DroneConnectionPage() {
     setIsScanning(true);
     setDiscoveredDrones([]);
     
-    // Simulate drone discovery process
+    // Simulate realistic drone discovery process
     setTimeout(() => {
       const mockDrones = [
-        { id: 'phantom-pro', name: 'Phantom Pro', type: 'wifi' },
-        { id: 'agri-bot-x1', name: 'Agri-Bot X1', type: 'bluetooth' },
-        { id: 'field-scout-2', name: 'Field Scout 2', type: 'wifi' },
-        { id: 'smart-sprayer', name: 'Smart Sprayer', type: 'bluetooth' }
+        { id: 'phantom-pro-' + Date.now(), name: 'DJI Phantom Pro', type: 'wifi' },
+        { id: 'agri-bot-x1-' + Date.now(), name: 'Agri-Bot X1', type: 'bluetooth' },
+        { id: 'field-scout-2-' + Date.now(), name: 'Field Scout 2', type: 'wifi' },
+        { id: 'smart-sprayer-' + Date.now(), name: 'Smart Sprayer Pro', type: 'bluetooth' },
+        { id: 'krishirakshak-drone-' + Date.now(), name: 'KrishiRakshak Drone V2', type: 'wifi' }
       ];
       
       // Filter out already connected drones
@@ -153,7 +154,7 @@ export default function DroneConnectionPage() {
       
       toast({
         title: "Drone discovery completed",
-        description: `Found ${newDrones.length} available drones in range.`,
+        description: `${newDrones.length} उपलब्ध ड्रोन मिले | Found ${newDrones.length} available drones in range.`,
       });
     }, 4000);
   };
@@ -209,7 +210,7 @@ export default function DroneConnectionPage() {
         <div>
           <h1 className="text-2xl font-bold">Drone Connection</h1>
           <p className="text-muted-foreground">
-            Manage drone connections and monitor their status for field operations
+            ड्रोन कनेक्शन प्रबंधित करें और खेत के कार्यों के लिए उनकी स्थिति की निगरानी करें | Manage drone connections and monitor their status for field operations
           </p>
         </div>
         
@@ -225,26 +226,26 @@ export default function DroneConnectionPage() {
             ) : (
               <Signal className="mr-2" size={16} />
             )}
-            {isScanning ? 'Scanning...' : 'Start Field Scan'}
+            {isScanning ? 'स्कैन हो रहा है... | Scanning...' : 'फील्ड स्कैन शुरू करें | Start Field Scan'}
           </Button>
           
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button data-testid="button-connect-drone">
                 <Plus className="mr-2" size={16} />
-                Connect Drone
+                ड्रोन कनेक्ट करें | Connect Drone
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle>Connect New Drone</DialogTitle>
+                <DialogTitle>नया ड्रोन कनेक्ट करें | Connect New Drone</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="droneName">Drone Name</Label>
+                  <Label htmlFor="droneName">ड्रोन का नाम | Drone Name</Label>
                   <Input
                     id="droneName"
-                    placeholder="e.g., Drone Alpha-3"
+                    placeholder="उदा., ड्रोन अल्फा-3 | e.g., Drone Alpha-3"
                     {...register("droneName")}
                     data-testid="input-drone-name"
                   />
@@ -254,14 +255,14 @@ export default function DroneConnectionPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="connectionType">Connection Type</Label>
+                  <Label htmlFor="connectionType">कनेक्शन प्रकार | Connection Type</Label>
                   <Select onValueChange={(value: "wifi" | "bluetooth") => setValue("connectionType", value)}>
                     <SelectTrigger data-testid="select-connection-type">
-                      <SelectValue placeholder="Select connection type" />
+                      <SelectValue placeholder="कनेक्शन प्रकार चुनें | Select connection type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="wifi">WiFi Connection</SelectItem>
-                      <SelectItem value="bluetooth">Bluetooth Connection</SelectItem>
+                      <SelectItem value="wifi">WiFi कनेक्शन | WiFi Connection</SelectItem>
+                      <SelectItem value="bluetooth">Bluetooth कनेक्शन | Bluetooth Connection</SelectItem>
                     </SelectContent>
                   </Select>
                   {errors.connectionType && (
@@ -284,7 +285,7 @@ export default function DroneConnectionPage() {
                     disabled={createDroneMutation.isPending}
                     data-testid="button-save-drone"
                   >
-                    {createDroneMutation.isPending ? "Connecting..." : "Connect"}
+                    {createDroneMutation.isPending ? "कनेक्ट हो रहा है..." : "कनेक्ट करें | Connect"}
                   </Button>
                 </div>
               </form>
@@ -350,11 +351,11 @@ export default function DroneConnectionPage() {
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <Signal className="text-primary" size={20} />
-              <span>Discovered Drones</span>
+              <span>खोजे गए ड्रोन | Discovered Drones</span>
               <Badge variant="secondary">{discoveredDrones.length} found</Badge>
             </CardTitle>
             <p className="text-sm text-muted-foreground">
-              Select a drone to connect it to your system
+              अपने सिस्टम से कनेक्ट करने के लिए एक ड्रोन चुनें | Select a drone to connect it to your system
             </p>
           </CardHeader>
           <CardContent>
@@ -387,7 +388,7 @@ export default function DroneConnectionPage() {
                       disabled={createDroneMutation.isPending}
                       data-testid={`connect-${discoveredDrone.id}`}
                     >
-                      {createDroneMutation.isPending ? "Connecting..." : "Connect"}
+                      {createDroneMutation.isPending ? "कनेक्ट हो रहा है..." : "कनेक्ट करें | Connect"}
                     </Button>
                   </div>
                 </div>

@@ -38,6 +38,35 @@ export default function FieldMapPage() {
   const mapInstanceRef = useRef<any>(null);
   const [selectedField, setSelectedField] = useState<string>("");
   const [mapView, setMapView] = useState<"satellite" | "terrain">("satellite");
+  const [showHeatmap, setShowHeatmap] = useState<boolean>(true);
+
+  // Define the specific area coordinates
+  const AREA_BOUNDS = {
+    lat_min: 30.577888,
+    lat_max: 30.581223,
+    lon_min: 75.921646,
+    lon_max: 75.928211
+  };
+
+  // Generate 1m grid heatmap data
+  const generateHeatmapData = () => {
+    const heatmapData = [];
+    const gridSize = 0.00001; // Approximately 1 meter in degrees
+    
+    for (let lat = AREA_BOUNDS.lat_min; lat < AREA_BOUNDS.lat_max; lat += gridSize) {
+      for (let lon = AREA_BOUNDS.lon_min; lon < AREA_BOUNDS.lon_max; lon += gridSize) {
+        const intensity = Math.floor(Math.random() * 10) + 1; // Random value 1-10
+        heatmapData.push({
+          lat: lat,
+          lng: lon,
+          intensity: intensity
+        });
+      }
+    }
+    return heatmapData;
+  };
+
+  const heatmapData = generateHeatmapData();
 
   const { data: fields, isLoading: fieldsLoading } = useQuery({
     queryKey: ['/api/fields'],
@@ -65,7 +94,10 @@ export default function FieldMapPage() {
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return;
 
-    const map = L.map(mapRef.current).setView([28.7041, 77.1025], 13);
+    // Center on the specified area
+    const centerLat = (AREA_BOUNDS.lat_min + AREA_BOUNDS.lat_max) / 2;
+    const centerLon = (AREA_BOUNDS.lon_min + AREA_BOUNDS.lon_max) / 2;
+    const map = L.map(mapRef.current).setView([centerLat, centerLon], 16);
 
     // Add tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -89,10 +121,62 @@ export default function FieldMapPage() {
 
     // Clear existing layers
     mapInstanceRef.current.eachLayer((layer: any) => {
-      if (layer.options && (layer.options.isField || layer.options.isHealthMarker)) {
+      if (layer.options && (layer.options.isField || layer.options.isHealthMarker || layer.options.isHeatmap)) {
         mapInstanceRef.current.removeLayer(layer);
       }
     });
+
+    // Add main area polygon
+    const areaBounds = [
+      [AREA_BOUNDS.lat_min, AREA_BOUNDS.lon_min],
+      [AREA_BOUNDS.lat_max, AREA_BOUNDS.lon_min],
+      [AREA_BOUNDS.lat_max, AREA_BOUNDS.lon_max],
+      [AREA_BOUNDS.lat_min, AREA_BOUNDS.lon_max],
+    ];
+
+    const areaPolygon = L.polygon(areaBounds, {
+      color: '#3b82f6',
+      fillColor: '#3b82f6',
+      fillOpacity: 0.1,
+      weight: 2,
+      isField: true,
+    }).addTo(mapInstanceRef.current);
+
+    areaPolygon.bindPopup(`
+      <div class="p-2">
+        <h3 class="font-bold">मुख्य क्षेत्र | Main Area</h3>
+        <p class="text-sm">Coordinates: ${AREA_BOUNDS.lat_min.toFixed(6)}, ${AREA_BOUNDS.lon_min.toFixed(6)}</p>
+        <p class="text-sm">Size: ${((AREA_BOUNDS.lat_max - AREA_BOUNDS.lat_min) * 111000).toFixed(0)}m x ${((AREA_BOUNDS.lon_max - AREA_BOUNDS.lon_min) * 111000).toFixed(0)}m</p>
+      </div>
+    `);
+
+    // Add heatmap grid if enabled
+    if (showHeatmap) {
+      heatmapData.forEach((point) => {
+        const intensity = point.intensity;
+        const color = `rgba(255, ${255 - (intensity * 25)}, ${255 - (intensity * 25)}, 0.7)`;
+        
+        const gridSquare = L.rectangle([
+          [point.lat, point.lng],
+          [point.lat + 0.00001, point.lng + 0.00001]
+        ], {
+          color: '#ff0000',
+          fillColor: color,
+          fillOpacity: 0.8,
+          weight: 0.5,
+          isHeatmap: true,
+        }).addTo(mapInstanceRef.current);
+
+        gridSquare.bindPopup(`
+          <div class="p-2">
+            <h4 class="font-bold text-sm">हीट मैप डेटा | Heatmap Data</h4>
+            <p class="text-xs">Intensity: ${intensity}/10</p>
+            <p class="text-xs">Location: ${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}</p>
+            <p class="text-xs">Status: ${intensity > 7 ? 'High Risk' : intensity > 4 ? 'Medium Risk' : 'Low Risk'}</p>
+          </div>
+        `);
+      });
+    }
 
     // Add field boundaries
     fields.forEach((field) => {
@@ -169,8 +253,13 @@ export default function FieldMapPage() {
       if (field) {
         mapInstanceRef.current.setView([field.latitude, field.longitude], 16);
       }
+    } else {
+      // Focus on the main area
+      const centerLat = (AREA_BOUNDS.lat_min + AREA_BOUNDS.lat_max) / 2;
+      const centerLon = (AREA_BOUNDS.lon_min + AREA_BOUNDS.lon_max) / 2;
+      mapInstanceRef.current.setView([centerLat, centerLon], 16);
     }
-  }, [fields, healthRecords, selectedField]);
+  }, [fields, healthRecords, selectedField, showHeatmap]);
 
   const handleZoomIn = () => {
     if (mapInstanceRef.current) {
@@ -186,7 +275,9 @@ export default function FieldMapPage() {
 
   const handleResetView = () => {
     if (mapInstanceRef.current) {
-      mapInstanceRef.current.setView([28.7041, 77.1025], 13);
+      const centerLat = (AREA_BOUNDS.lat_min + AREA_BOUNDS.lat_max) / 2;
+      const centerLon = (AREA_BOUNDS.lon_min + AREA_BOUNDS.lon_max) / 2;
+      mapInstanceRef.current.setView([centerLat, centerLon], 16);
     }
   };
 
@@ -225,17 +316,25 @@ export default function FieldMapPage() {
         <div>
           <h1 className="text-2xl font-bold">Field Map</h1>
           <p className="text-muted-foreground">
-            Interactive field visualization with real-time health monitoring and infection tracking
+            वास्तविक समय स्वास्थ्य निगरानी और संक्रमण ट्रैकिंग के साथ इंटरैक्टिव फील्ड विज़ुअलाइज़ेशन | Interactive field visualization with real-time health monitoring and infection tracking
           </p>
         </div>
         
         <div className="flex items-center space-x-3">
+          <Button
+            variant={showHeatmap ? "default" : "outline"}
+            size="sm"
+            onClick={() => setShowHeatmap(!showHeatmap)}
+            data-testid="button-toggle-heatmap"
+          >
+            {showHeatmap ? "हीट मैप छुपाएं | Hide Heatmap" : "हीट मैप दिखाएं | Show Heatmap"}
+          </Button>
           <Select value={selectedField} onValueChange={setSelectedField}>
             <SelectTrigger className="w-48" data-testid="select-field">
-              <SelectValue placeholder="Select field to focus" />
+              <SelectValue placeholder="फोकस के लिए फील्ड चुनें | Select field to focus" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Fields</SelectItem>
+              <SelectItem value="">सभी फील्ड | All Fields</SelectItem>
               {fields?.map((field) => (
                 <SelectItem key={field.id} value={field.id}>
                   {field.name}
@@ -255,7 +354,7 @@ export default function FieldMapPage() {
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center space-x-2">
                   <MapIcon size={20} />
-                  <span>Field Overview Map</span>
+                  <span>फील्ड अवलोकन मानचित्र | Field Overview Map</span>
                 </CardTitle>
                 
                 <div className="flex items-center space-x-2">
@@ -284,23 +383,30 @@ export default function FieldMapPage() {
                 
                 {/* Map Legend */}
                 <div className="absolute top-4 left-4 bg-card/95 backdrop-blur rounded-lg p-3 shadow-lg z-[1000]">
-                  <h4 className="font-medium mb-2 text-sm">Legend</h4>
+                  <h4 className="font-medium mb-2 text-sm">लेजेंड | Legend</h4>
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-primary rounded-full"></div>
-                      <span className="text-xs">Healthy (&gt;80%)</span>
+                      <span className="text-xs">स्वस्थ | Healthy (>80%)</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-accent rounded-full"></div>
-                      <span className="text-xs">Mild Infection (40-80%)</span>
+                      <span className="text-xs">हल्का संक्रमण | Mild Infection (40-80%)</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-destructive rounded-full"></div>
-                      <span className="text-xs">Severe (&lt;40%)</span>
+                      <span className="text-xs">गंभीर | Severe (<40%)</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-4 h-1 bg-primary/30 border border-primary"></div>
-                      <span className="text-xs">Field Boundary</span>
+                      <span className="text-xs">फील्ड सीमा | Field Boundary</span>
+                    </div>
+                    {showHeatmap && (
+                      <div className="flex items-center space-x-2">
+                        <div className="w-3 h-3 bg-red-500"></div>
+                        <span className="text-xs">हीट मैप | Heatmap (1-10)</span>
+                      </div>
+                    )}
                     </div>
                   </div>
                 </div>
@@ -315,36 +421,36 @@ export default function FieldMapPage() {
           {/* Field Summary */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Field Summary</CardTitle>
+              <CardTitle>फील्ड सारांश | Field Summary</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4 text-center">
                 <div className="bg-primary/10 rounded-lg p-3">
                   <p className="text-2xl font-bold text-primary">{fields?.length || 0}</p>
-                  <p className="text-xs text-muted-foreground">Total Fields</p>
+                  <p className="text-xs text-muted-foreground">कुल फील्ड</p>
                 </div>
                 <div className="bg-secondary/10 rounded-lg p-3">
                   <p className="text-2xl font-bold text-secondary">
                     {fields?.reduce((sum, f) => sum + f.area, 0).toFixed(1) || 0}
                   </p>
-                  <p className="text-xs text-muted-foreground">Total Hectares</p>
+                  <p className="text-xs text-muted-foreground">कुल हेक्टेयर</p>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span>Health Records</span>
+                  <span>स्वास्थ्य रिकॉर्ड</span>
                   <span className="font-medium">{healthRecords?.length || 0}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span>High Risk Areas</span>
+                  <span>उच्च जोखिम क्षेत्र</span>
                   <span className="font-medium text-destructive">
                     {healthRecords?.filter(r => r.severity === 'high').length || 0}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span>Last Scan</span>
-                  <span className="font-medium">2 hours ago</span>
+                  <span>अंतिम स्कैन</span>
+                  <span className="font-medium">2 घंटे पहले</span>
                 </div>
               </div>
             </CardContent>
@@ -353,7 +459,7 @@ export default function FieldMapPage() {
           {/* Field Health List */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Field Health Status</CardTitle>
+              <CardTitle className="text-lg">फील्ड स्वास्थ्य स्थिति | Field Health Status</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3 max-h-80 overflow-y-auto">
@@ -374,8 +480,8 @@ export default function FieldMapPage() {
                       </Badge>
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                      <span>Area: {field.area} ha</span>
-                      <span>Infection: {avgInfection}%</span>
+                      <span>क्षेत्र: {field.area} ha</span>
+                      <span>संक्रमण: {avgInfection}%</span>
                     </div>
                     <div className="mt-2">
                       <div className="w-full bg-muted rounded-full h-1">
@@ -394,20 +500,20 @@ export default function FieldMapPage() {
           {/* Quick Actions */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Quick Actions</CardTitle>
+              <CardTitle className="text-lg">त्वरित कार्य | Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <Button variant="outline" size="sm" className="w-full justify-start" data-testid="button-export-map">
                 <Satellite className="mr-2" size={14} />
-                Export Map Data
+                मानचित्र डेटा निर्यात करें | Export Map Data
               </Button>
               <Button variant="outline" size="sm" className="w-full justify-start" data-testid="button-download-report">
                 <Layers className="mr-2" size={14} />
-                Download Report
+                रिपोर्ट डाउनलोड करें | Download Report
               </Button>
               <Button variant="outline" size="sm" className="w-full justify-start" data-testid="button-share-view">
                 <MapIcon className="mr-2" size={14} />
-                Share Map View
+                मानचित्र दृश्य साझा करें | Share Map View
               </Button>
             </CardContent>
           </Card>
