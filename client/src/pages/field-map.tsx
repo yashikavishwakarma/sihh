@@ -409,7 +409,6 @@ export default function FieldMapPage() {
                     )}
                     </div>
                   </div>
-                </div>
 
               </div>
             </CardContent>
