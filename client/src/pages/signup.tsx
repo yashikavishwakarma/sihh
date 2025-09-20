@@ -56,9 +56,11 @@ export default function SignupPage() {
             <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
               <Leaf className="text-primary-foreground" size={24} />
             </div>
+            <div>
                 <h1 className="text-2xl font-bold">KrishiRakshak</h1>
                 <p className="text-sm text-muted-foreground">कृषि सुरक्षा</p>
               <p className="text-sm text-muted-foreground">Precision Agriculture</p>
+            </div>
             </div>
           </div>
         </div>
